@@ -37,11 +37,8 @@ Check offline links and local assets:
 npm run check:offline
 ```
 
-Open `dist/index.html` directly in a browser to read the docs from disk. Keep the entire `dist` folder together. The hosted docs URL is:
+Open `dist/index.html` directly in a browser to read the docs from disk.
 
-```text
-http://www.HowJewAreYou.com/DigitalMenorah/
-```
 
 The hosting setup is managed separately. The docs build is static and needs no server-side app.
 
