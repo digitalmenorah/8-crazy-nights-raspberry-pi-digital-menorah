@@ -1,0 +1,41 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Settings reference" summary="Defaults, valid ranges, and effects for the documented configuration values." nextPath="admin-files" nextTitle="Admin and files">
+  <p>Defaults and valid values below reflect the documented configuration. Where a default or range is not specified, it is identified as such.</p>
+  <h2>Suggested starting settings</h2>
+  <p>For a straightforward first setup, use automatic mode with sunset timing, the standard Friday buffer and Saturday-night depression, a two-hour duration, and traditional newest-candle-first lighting order. Confirm the location and clock, then run Test mode before leaving automatic scheduling enabled.</p>
+  <table>
+    <thead><tr><th>Setting</th><th>Suggested start</th><th>When to change it</th></tr></thead>
+    <tbody>
+      <tr><td><code>mode</code></td><td><code>auto</code></td><td>Use <code>manual</code> for direct operation or testing.</td></tr>
+      <tr><td><code>timing_mode</code></td><td><code>sunset</code></td><td>Choose <code>nightfall</code> if that is the timing you want; begin with the 30-minute offset.</td></tr>
+      <tr><td><code>friday_buffer</code></td><td>10 minutes</td><td>Adjust within 0–60 minutes for your chosen practice.</td></tr>
+      <tr><td><code>shabbat_end_depression</code></td><td>8.5°</td><td>Adjust within 5–10° if you use a different Shabbat-end criterion.</td></tr>
+      <tr><td><code>duration_min</code></td><td>120 minutes</td><td>Choose a duration from 10–720 minutes for your use.</td></tr>
+      <tr><td><code>light_order</code></td><td><code>newest_first</code></td><td>Choose <code>oldest_first</code> for candle 1 first.</td></tr>
+      <tr><td><code>brightness</code></td><td>100</td><td>Reduce it within 5–100 if you prefer dimmer LEDs.</td></tr>
+      <tr><td><code>active_low</code></td><td>Use the option matching your circuit</td><td>Change only if the output circuit is wired for active-low operation.</td></tr>
+    </tbody>
+  </table>
+  <Callout type="tip">Set the ZIP-code location, sync the clock, and test the lights before relying on the schedule. Ask your rabbi about timing and Shabbat practice for your community.</Callout>
+  <table>
+    <thead><tr><th>Setting</th><th>Default</th><th>Range / values</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><code>timing_mode</code></td><td>Not specified</td><td><code>sunset</code> | <code>nightfall</code></td><td>Choose sunset or sunset plus nightfall offset.</td></tr>
+      <tr><td><code>nightfall_offset</code></td><td>30 min</td><td>0–90 min</td><td>Minutes added to sunset in nightfall mode.</td></tr>
+      <tr><td><code>friday_buffer</code></td><td>10 min</td><td>0–60 min</td><td>Minutes before Friday Shabbat-candle time (sunset − 18 min) to light the menorah.</td></tr>
+      <tr><td><code>shabbat_end_depression</code></td><td>8.5°</td><td>5–10°</td><td>Sun depression below horizon used for Saturday-night Shabbat end.</td></tr>
+      <tr><td><code>duration_min</code></td><td>120 min</td><td>10–720 min</td><td>How long the lights remain on.</td></tr>
+      <tr><td><code>light_order</code></td><td><code>newest_first</code></td><td><code>newest_first</code> | <code>oldest_first</code></td><td>Lighting order of that night's candles.</td></tr>
+      <tr><td><code>mode</code></td><td>Not specified</td><td><code>auto</code> | <code>manual</code></td><td>Automatic schedule or manual operation.</td></tr>
+      <tr><td><code>flicker</code></td><td><code>true</code></td><td><code>true</code> | <code>false</code></td><td>Shamash four-blink flicker behavior.</td></tr>
+      <tr><td><code>brightness</code></td><td>100</td><td>5–100</td><td>Output brightness.</td></tr>
+      <tr><td><code>ap_ssid</code></td><td><code>Eight-Crazy-Nights</code></td><td>SSID text (range not specified)</td><td>Name of the fallback access point.</td></tr>
+      <tr><td><code>pins</code></td><td>Not specified</td><td>GPIO assignments (range not specified)</td><td>GPIO outputs for the nine LED positions; assign with Wiring scan or by hand.</td></tr>
+      <tr><td><code>active_low</code></td><td>Not specified</td><td>Boolean (range not specified)</td><td>Whether an output is active at a low logic level.</td></tr>
+      <tr><td><code>location</code></td><td>Not specified</td><td><code>{'{zip, place, lat, lon, tz}'}</code></td><td>ZIP lookup result used for local calendar and sunset calculations.</td></tr>
+    </tbody>
+  </table>
+</Layout>

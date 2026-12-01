@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="Wiring tab" summary="Scan pins, pulse outputs, save assignments, and set active-low behavior." nextPath="schedule" nextTitle="How the schedule is calculated">
+  <ul>
+    <li><strong>Scan GPIO:</strong> scan GPIO 2–27 for the LED wiring. Unplug other GPIO-connected devices first.</li>
+    <li><strong>Type pins by hand:</strong> enter the pin assignment instead of scanning.</li>
+    <li><strong>Pulse:</strong> pulse a selected GPIO pin to identify its connected LED.</li>
+    <li><strong>Save:</strong> save the pin assignments.</li>
+    <li><strong>Active-low:</strong> set whether a low logic level activates the LED outputs.</li>
+  </ul>
+  <p>See <a href={basePath('wiring', Astro.url.pathname)}>Wiring</a> for the recommended GPIO-to-physical-pin mapping and header diagram.</p>
+  <Callout type="warning">Unplug anything else connected to GPIO before scanning. Check grounds and one-resistor-per-LED wiring before powering the circuit.</Callout>
+</Layout>

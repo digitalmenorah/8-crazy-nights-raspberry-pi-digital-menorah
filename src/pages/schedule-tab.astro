@@ -1,0 +1,9 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="Schedule tab" summary="The timing rules and defaults used by the schedule." nextPath="settings-tab" nextTitle="Settings tab">
+  <p>The schedule follows the Hebrew date and local sunset calculation. Its timing uses sunset or nightfall, Friday and Saturday-night rules, and a configurable duration.</p>
+  <p>The documented facts do not specify additional schedule-tab buttons or editable controls. Change timing values in Settings as applicable.</p>
+  <p>See <a href={basePath('schedule', Astro.url.pathname)}>How the schedule is calculated</a> for the rules and sample times.</p>
+</Layout>

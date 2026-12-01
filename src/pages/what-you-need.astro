@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="What you need" summary="Parts and electrical basics for the Raspberry Pi menorah." nextPath="install" nextTitle="Install">
+  <h2>Required parts</h2>
+  <ul>
+    <li>Raspberry Pi 3B (minimum model for this setup).</li>
+    <li>SD card with Raspberry Pi OS Lite (Bookworm or newer).</li>
+    <li>5 V, 2.5 A power supply for the Pi.</li>
+    <li>Nine LEDs, one current-limiting resistor per LED, and jumper wires.</li>
+    <li>One or two common ground wires. <strong>Both ground wires must reach Pi GND pins</strong> when the two-ground arrangement is used.</li>
+  </ul>
+  <h2>Optional</h2>
+  <ul><li>DS3231 real-time clock module.</li></ul>
+  <Callout type="warning">Use one resistor for every LED. Do not connect an LED directly to a GPIO pin. Verify the wiring and electrical ratings before powering the circuit.</Callout>
+</Layout>

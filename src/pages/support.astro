@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { supportUrl } from '../data/support';
+import { githubRepoUrl, piDownloadUrl } from '../data/project';
+
+const donationUrl = /^https?:\/\//i.test(supportUrl)
+  ? supportUrl
+  : `https://ko-fi.com/${supportUrl.replace(/^@/, '')}`;
+---
+<Layout title="Support this project" summary="How to support Digital Menorah with a donation." nextPath="home" nextTitle="Overview">
+  <h2>Project links</h2>
+  <p><a class="download-button" href={piDownloadUrl}>Download the Pi installer ZIP</a></p>
+  <p><a href={githubRepoUrl} target="_blank" rel="noopener noreferrer">View the project repository on GitHub</a></p>
+  <p>If Digital Menorah has been useful to you, you can support its continued development with a voluntary donation.</p>
+  <p><a class="donate-button" href={donationUrl} target="_blank" rel="noopener noreferrer">Support Digital Menorah on Ko-fi</a></p>
+  <p>Select the button to visit the Ko-fi page. Donations are voluntary and processed by Ko-fi.</p>
+  <p>Donations are optional. The documentation and controller do not require a donation to use.</p>
+</Layout>

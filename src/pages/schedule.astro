@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="How the schedule is calculated" summary="The on-device Hebrew date, sunset, Shabbat adjustments, and duration rules." nextPath="lighting-sequence" nextTitle="Lighting sequence and order">
+  <p>The device calculates the Hebrew calendar date and sunset timing locally; scheduled calculations do not need an internet connection.</p>
+  <h2>Night number and timing</h2>
+  <ol>
+    <li>Night <em>n</em> is the evening before Hebrew date <strong>25 Kislev + (n − 1)</strong>, for nights 1 through 8.</li>
+    <li>Start from sunset for the location.</li>
+    <li>Timing mode is <strong>sunset</strong> or <strong>nightfall</strong>. Nightfall is sunset plus its offset; the default offset is 30 minutes.</li>
+    <li>On Friday, Shabbat candles are at sunset minus 18 minutes. The menorah is lit a buffer before that time; the default buffer is 10 minutes.</li>
+    <li>On Saturday night, wait until Shabbat ends, defined by the sun being 8.5 degrees below the horizon by default.</li>
+    <li>Keep the lights on for the configured duration, 120 minutes by default.</li>
+  </ol>
+  <h2>Worked example</h2>
+  <p><span class="tag">SAMPLE</span> Brooklyn, New York, 2026. Friday time is scheduled 28 minutes before sunset (18-minute Shabbat-candle offset plus the 10-minute menorah buffer); Saturday time is the configured Shabbat-end calculation. Each listed light turns off two hours later.</p>
+  <table>
+    <thead><tr><th>Date</th><th>Sample on time</th><th>Sample off time</th></tr></thead>
+    <tbody>
+      <tr><td>Fri Dec 4</td><td>4:00 PM</td><td>6:00 PM</td></tr>
+      <tr><td>Sat Dec 5</td><td>5:13 PM</td><td>7:13 PM</td></tr>
+      <tr><td>Sun to Thu</td><td>4:28 PM</td><td>6:28 PM</td></tr>
+      <tr><td>Fri Dec 11</td><td>4:00 PM</td><td>6:00 PM</td></tr>
+    </tbody>
+  </table>
+  <Callout type="note">The optional Hebcal cross-check runs once at startup when online. If it is offline, it retries up to four times, 10 minutes apart. It is a cross-check; schedule calculations are on-device.</Callout>
+  <Callout type="note">Sunset is rounded down to the minute.</Callout>
+</Layout>

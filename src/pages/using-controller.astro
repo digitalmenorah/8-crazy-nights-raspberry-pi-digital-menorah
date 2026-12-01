@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="Using the controller" summary="What each Menorah, Schedule, Settings, Wi-Fi, and Wiring tab is for." nextPath="schedule" nextTitle="How the schedule is calculated">
+  <p>The controller has five tabs. The documented tabs and named actions are listed below; controls not specified in the supplied project facts are not inferred here.</p>
+  <h2>Menorah</h2>
+  <p>Use the manual mode and candle controls to operate individual positions, or the all-candles control to switch all positions. The API names these actions as candle on/off, all on/off, and mode selection. Use Test mode to run a night sequence; stop it with the test-stop action.</p>
+  <h2>Schedule</h2>
+  <p>The schedule follows the Hebrew calendar, sunset timing mode, Friday and Saturday-night rules, and configured duration. The calculation details and defaults are in <a href={basePath('schedule', Astro.url.pathname)}>How the schedule is calculated</a>.</p>
+  <h2>Settings</h2>
+  <p>Set a ZIP-code location using <strong>Look up</strong> and <strong>Save location</strong>; choose timing mode, offsets, Shabbat-end depression, duration, lighting order, brightness, and manual/automatic mode. Change the password, set the clock from this phone, and configure the active-low option where those controls are available.</p>
+  <h2>Wi-Fi</h2>
+  <p>Scan for networks, connect to a network using its SSID and password, or start the Pi's access point. Network fallback behavior is explained on the <a href={basePath('networking', Astro.url.pathname)}>Networking</a> page.</p>
+  <h2>Wiring</h2>
+  <p>Scan GPIO pins, type pin assignments by hand, pulse a pin to identify it, save the pin list, and choose active-low behavior. See <a href={basePath('wiring', Astro.url.pathname)}>Wiring</a> for the safe scan procedure and pinout.</p>
+  <h2>Tab-by-tab reference</h2>
+  <ul>
+    <li><a href={basePath('menorah-tab', Astro.url.pathname)}>Menorah tab</a></li>
+    <li><a href={basePath('schedule-tab', Astro.url.pathname)}>Schedule tab</a></li>
+    <li><a href={basePath('settings-tab', Astro.url.pathname)}>Settings tab</a></li>
+    <li><a href={basePath('wifi-tab', Astro.url.pathname)}>Wi-Fi tab</a></li>
+    <li><a href={basePath('wiring-tab', Astro.url.pathname)}>Wiring tab</a></li>
+  </ul>
+</Layout>

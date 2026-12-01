@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import NightsDiagram from '../components/NightsDiagram.astro';
+---
+<Layout title="Lighting sequence and order" summary="Position numbering, the shamash, candle placement, and lighting order options." nextPath="networking" nextTitle="Networking">
+  <ul>
+    <li>Positions <strong>0–8</strong> run left to right.</li>
+    <li>Position <strong>4</strong> is the shamash.</li>
+    <li>Candles fill from right to left; candle 1 is the rightmost candle position.</li>
+    <li>The shamash lights first with a four-blink flicker, followed by that night's candles.</li>
+  </ul>
+  <h2>Lighting order setting</h2>
+  <ul>
+    <li><strong>Traditional: newest candle first (left to right)</strong> — default.</li>
+    <li><strong>Candle 1 first, then 2, 3, 4 (right to left)</strong> — alternate order.</li>
+  </ul>
+  <h2>Nights 1–8</h2>
+  <NightsDiagram />
+</Layout>

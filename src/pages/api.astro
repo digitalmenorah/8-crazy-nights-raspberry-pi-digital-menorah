@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="HTTP API reference" summary="Documented local controller endpoints and their request methods and inputs." nextPath="troubleshooting" nextTitle="Troubleshooting">
+  <p>All listed API endpoints require a logged-in session. The exceptions that do not require a session are <code>/</code>, <code>/login</code>, <code>/preview.png</code>, and <code>/about/</code>.</p>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Documented input</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/api/status</code></td><td>None</td></tr>
+      <tr><td>POST</td><td><code>/api/candle</code></td><td><code>{'{pos, on}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/all</code></td><td><code>{'{on}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/mode</code></td><td><code>{'{mode}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/test</code></td><td><code>{'{night}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/test/stop</code></td><td>None specified</td></tr>
+      <tr><td>GET</td><td><code>/api/zip?q=</code></td><td>Query parameter <code>q</code></td></tr>
+      <tr><td>POST</td><td><code>/api/settings</code></td><td>Settings payload; exact request schema not specified</td></tr>
+      <tr><td>POST</td><td><code>/api/password</code></td><td>Not specified</td></tr>
+      <tr><td>POST</td><td><code>/api/sync</code></td><td><code>{'{epoch_ms}'}</code></td></tr>
+      <tr><td>GET</td><td><code>/api/wifi/scan</code></td><td>None</td></tr>
+      <tr><td>POST</td><td><code>/api/wifi/connect</code></td><td><code>{'{ssid, password}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/wifi/ap</code></td><td>Not specified</td></tr>
+      <tr><td>GET</td><td><code>/api/wizard/pins</code></td><td>None</td></tr>
+      <tr><td>POST</td><td><code>/api/wizard/pulse</code></td><td><code>{'{pin}'}</code></td></tr>
+      <tr><td>POST</td><td><code>/api/wizard/save</code></td><td><code>{'{pins}'}</code></td></tr>
+    </tbody>
+  </table>
+  <Callout type="warning">The web server uses plain HTTP on the local network. Do not expose it directly to the internet.</Callout>
+  <Callout type="note">Response bodies and unspecified request schemas are not supplied here; this reference does not infer them.</Callout>
+</Layout>

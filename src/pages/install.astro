@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Callout from '../components/Callout.astro';
+import { githubRepoUrl, piDownloadUrl } from '../data/project';
+---
+<Layout title="Install" summary="Prepare Raspberry Pi OS and install the project from Windows or macOS." nextPath="first-run" nextTitle="First run">
+  <p>These steps use Raspberry Pi Imager, then the built-in OpenSSH client in Windows PowerShell or macOS Terminal.</p>
+  <h2>1. Flash Raspberry Pi OS</h2>
+  <ol>
+    <li>Install and open Raspberry Pi Imager on your computer. Choose Raspberry Pi OS Lite (Bookworm or newer) and write it to the SD card.</li>
+    <li>In Imager's OS customization settings, set hostname to <code>menorah</code>, choose a username and password, configure Wi-Fi, and enable SSH. Remember the username you set.</li>
+    <li>Insert the SD card into the Pi and power it on. Allow it to join Wi-Fi.</li>
+  </ol>
+  <h2>2. Download and copy the project ZIP</h2>
+  <p>Download the Raspberry Pi installer ZIP to your computer first. The file is named <code>menorah-pi.zip</code>.</p>
+  <p><a class="download-button" href={piDownloadUrl}>Download the Pi installer ZIP</a></p>
+  <p>Need the source code? <a href={githubRepoUrl} target="_blank" rel="noopener noreferrer">Visit the project repository on GitHub</a>.</p>
+  <p>Run the copy command from the computer folder containing the downloaded ZIP. Replace <code>USER</code> with the username chosen in Imager. If <code>menorah.local</code> does not resolve, replace it with the Pi's IP address.</p>
+  <CodeBlock lang="shell" code="scp menorah-pi.zip USER@menorah.local:" />
+  <h2>3. Connect and install on the Pi</h2>
+  <p>Run each command in the SSH session, in order:</p>
+  <CodeBlock lang="shell" code="ssh USER@menorah.local" />
+  <CodeBlock lang="shell" code="sudo apt-get install -y unzip" />
+  <CodeBlock lang="shell" code="unzip menorah-pi.zip" />
+  <CodeBlock lang="shell" code="cd menorah-pi" />
+  <CodeBlock lang="shell" code="sudo ./install.sh" />
+  <Callout type="note">Internet is needed once during installation because the installer downloads the US ZIP table. Scheduling is designed to calculate locally afterwards.</Callout>
+  <Callout type="warning">The installer creates a unique initial password and prints it in the installation output. Save it securely, then change it in Settings. Do not share it.</Callout>
+  <Callout type="tip">If SSH prompts you to confirm the host, verify you are connecting to your own Pi before continuing.</Callout>
+</Layout>

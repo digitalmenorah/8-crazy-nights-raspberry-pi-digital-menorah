@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PinDiagram from '../components/PinDiagram.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Wiring" summary="Connect each LED to its own GPIO, share Pi ground, and use a resistor for every LED." nextPath="settings-reference" nextTitle="Settings reference">
+  <h2>Scan or assign pins</h2>
+  <p>The Wiring tab's scan wizard scans GPIO 2–27. <strong>Unplug anything else connected to GPIO before scanning.</strong> Alternatively, choose <strong>Type pins by hand</strong>. The active-low option changes the assumed active electrical level for the outputs.</p>
+  <h2>One GPIO for each LED</h2>
+  <p>Connect each of the nine LEDs to its own GPIO output and its own series resistor. Join the LED circuit's common return to a Pi GND pin. Do not connect any LED directly to a GPIO pin.</p>
+  <h2>Recommended GPIO assignment</h2>
+  <table>
+    <thead><tr><th>Menorah position (left to right)</th><th>GPIO (BCM)</th><th>Physical header pin</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>5</td><td>29</td></tr>
+      <tr><td>1</td><td>6</td><td>31</td></tr>
+      <tr><td>2</td><td>12</td><td>32</td></tr>
+      <tr><td>3</td><td>13</td><td>33</td></tr>
+      <tr><td>4 (shamash)</td><td>16</td><td>36</td></tr>
+      <tr><td>5</td><td>19</td><td>35</td></tr>
+      <tr><td>6</td><td>20</td><td>38</td></tr>
+      <tr><td>7</td><td>21</td><td>40</td></tr>
+      <tr><td>8</td><td>26</td><td>37</td></tr>
+    </tbody>
+  </table>
+  <Callout type="tip">The list is one distinct GPIO per LED. Position 4 is the shamash. If using two ground wires, connect both wires to Pi GND pins, for example physical pins 39 and 34 or 30.</Callout>
+  <Callout type="warning">Confirm the physical header numbering before wiring. GND pins include physical 39, 34, and 30.</Callout>
+  <PinDiagram />
+  <h2>LED and resistor guidance</h2>
+  <p>Use one resistor per LED (nine resistors total). Do not connect LEDs directly to GPIO. Check LED polarity and the circuit's ratings before applying power.</p>
+  <Callout type="warning">Remove other GPIO-connected devices before starting the pin scan; the scan tests GPIO 2–27.</Callout>
+</Layout>

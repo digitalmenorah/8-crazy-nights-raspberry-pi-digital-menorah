@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Troubleshooting" summary="Common installation, network, service, wiring, clock, and power issues." nextPath="security-safety" nextTitle="Security and safety">
+  <h2>The ZIP is not on the Pi</h2>
+  <p>Check the current directory and its files:</p>
+  <CodeBlock lang="shell" code="ls -l" />
+  <p>Run <code>scp</code> from your computer, not from the Pi. The destination ends in a colon:</p>
+  <CodeBlock lang="shell" code="scp menorah-pi.zip USER@menorah.local:" />
+  <h2>Secure-copy (scp) errors</h2>
+  <ul>
+    <li><strong>Could not resolve hostname:</strong> use the Pi's IP address if <code>menorah.local</code> does not resolve.</li>
+    <li><strong>Connection refused:</strong> check that the Pi is powered on and SSH was enabled in Imager.</li>
+    <li><strong>Permission denied:</strong> use the username and password configured in Imager.</li>
+  </ul>
+  <h2>Wrong username or hostname does not work</h2>
+  <p>Use the username you created in Imager, not <code>pi</code>. If <code>menorah.local</code> fails (Android generally does not resolve <code>.local</code>), use the IP address or create a DHCP reservation in your router. Wi-Fi power saving is turned off by the installer.</p>
+  <h2>Password trouble</h2>
+  <p>Use the unique initial password printed by the installer. If needed, change the password in Settings. Never share it.</p>
+  <h2>The page freezes or the Pi hangs</h2>
+  <p>Check the Pi's throttling flags and recent service logs:</p>
+  <CodeBlock lang="shell" code="vcgencmd get_throttled" />
+  <CodeBlock lang="shell" code="journalctl -u menorah -n 60" />
+  <p>Shut down cleanly before removing power:</p>
+  <CodeBlock lang="shell" code="sudo shutdown now" />
+  <h2>The service is not running</h2>
+  <CodeBlock lang="shell" code="systemctl status menorah" />
+  <CodeBlock lang="shell" code="sudo systemctl restart menorah" />
+  <h2>LEDs do not light</h2>
+  <p>Check that both common ground wires reach Pi GND pins, each LED has its own resistor, and the active-low option matches the circuit.</p>
+  <h2>Candle order is backwards</h2>
+  <p>Redo the Wiring scan while facing the front of the menorah.</p>
+  <h2>The clock is wrong without internet</h2>
+  <p>Use <strong>Set clock from this phone</strong> in Settings, or add the optional DS3231 clock module.</p>
+  <Callout type="warning">Never pull power to recover a frozen Pi if it can still shut down cleanly. Avoid working on wiring while powered.</Callout>
+</Layout>

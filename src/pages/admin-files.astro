@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Admin and files" summary="Project paths, protected settings, systemd service, logs, and optional offline pages." nextPath="api" nextTitle="HTTP API reference">
+  <h2>Application files</h2>
+  <p>The application lives at <code>/opt/menorah/app</code>. Documented files include:</p>
+  <ul>
+    <li><code>core.py</code> and <code>server.py</code></li>
+    <li><code>templates/index.html</code></li>
+    <li><code>static/preview.png</code></li>
+    <li><code>data/us_zips.tsv</code></li>
+    <li>Optional <code>static_about/</code> content</li>
+  </ul>
+  <p>Settings are stored at <code>/var/lib/menorah/config.json</code> and are root-only.</p>
+  <h2>Service and logs</h2>
+  <p>Check or restart the service:</p>
+  <CodeBlock lang="shell" code="systemctl status menorah" />
+  <CodeBlock lang="shell" code="systemctl restart menorah" />
+  <p>Follow service logs:</p>
+  <CodeBlock lang="shell" code="journalctl -u menorah -f" />
+  <h2>Preview and optional offline site</h2>
+  <p>The controller's link-preview image is served at <code>http://menorah.local/preview.png</code> while the Pi's controller is running. Optional offline pages placed in <code>static_about/</code> are served by the controller at <code>http://menorah.local/about/</code>.</p>
+  <Callout type="note">The controller's files and paths are separate from this documentation's static site files.</Callout>
+</Layout>

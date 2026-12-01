@@ -1,0 +1,20 @@
+---
+const nights = Array.from({ length: 8 }, (_, index) => index + 1);
+const candlePositions = [126, 112, 98, 84, 66, 52, 38, 24];
+---
+<div class="nights-diagram" role="img" aria-label="Eight menorah diagrams showing candles added right to left each night, with shamash in the center">
+  {nights.map((night) => (
+    <div class="night-cell">
+      <svg viewBox="0 0 150 102" aria-hidden="true">
+        <path d="M12 88h126M24 94h102" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path d="M75 87V73M45 87v-8M105 87v-8" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        {Array.from({ length: night }, (_, i) => {
+          const x = candlePositions[i];
+          return <g><path d={`M${x} 77V${51 - (i % 2) * 2}`} stroke="currentColor" stroke-width="3" stroke-linecap="round" /><path d={`M${x} ${48 - (i % 2) * 2}c-5-5 5-7 0-13 8 6 6 11 0 13Z`} fill="var(--gold)" /></g>;
+        })}
+        <path d="M75 70V36M75 33c-6-6 6-9 0-16 9 7 7 13 0 16Z" fill="var(--gold)" stroke="currentColor" stroke-width="1.5" />
+        <text x="75" y="12" text-anchor="middle" font-size="9" fill="currentColor">Night {night}</text>
+      </svg>
+    </div>
+  ))}
+</div>

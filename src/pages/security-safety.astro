@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Security and safety" summary="Password, local-network, electrical, and religious-practice cautions." nextPath="faq" nextTitle="FAQ">
+  <h2>Account and network security</h2>
+  <ul>
+    <li>Use the unique initial password printed by the installer, then change it in Settings.</li>
+    <li>The web server is plain HTTP on the local network only. Do not expose the Pi to the internet.</li>
+    <li>Admin pages require a logged-in session; the root controller, login, preview image, and optional about site do not.</li>
+  </ul>
+  <h2>Electrical safety</h2>
+  <ul>
+    <li>Every LED needs its own resistor.</li>
+    <li>Make sure both ground wires reach Pi GND pins when using two grounds.</li>
+    <li>Do not rewire a powered circuit. Shut the Pi down before disconnecting power or wiring.</li>
+  </ul>
+  <h2>Religious practice</h2>
+  <Callout type="note">Ask your rabbi about electric menorahs and Shabbat practice in your community. This is a decorative or educational device and does not replace the mitzvah of candles or oil.</Callout>
+</Layout>

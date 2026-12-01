@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+---
+<Layout title="Networking" summary="Home Wi-Fi, fallback access point, local connection checks, and .local limits." nextPath="wiring" nextTitle="Wiring">
+  <p>The Pi joins a known home Wi-Fi network. If no network is known, or the connection drops for about a minute, it starts its own network named <strong>Eight-Crazy-Nights</strong>.</p>
+  <h2>Fallback access point</h2>
+  <p>Connect to the Pi's access point, then open its local captive portal:</p>
+  <p><code>http://10.42.0.1</code></p>
+  <p>Connection checks are local only and run every 20 seconds; they do not ping other devices on the LAN. The installer turns Wi-Fi power saving off.</p>
+  <h2>Finding the Pi</h2>
+  <p><code>menorah.local</code> name resolution is not supported by every device. Android generally does not resolve <code>.local</code> names. Use the Pi's IP address, or create a DHCP reservation in your router so it keeps the same address.</p>
+  <Callout type="tip">If the hostname does not work, try the IP address shown by your router. A DHCP reservation makes the address easier to reuse.</Callout>
+</Layout>

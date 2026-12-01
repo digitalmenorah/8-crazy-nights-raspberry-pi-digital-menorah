@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menorah</title>
+<meta name="description" content="A Raspberry Pi menorah that lights itself each night of Hanukkah, even offline.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Digital Menorah">
+<meta property="og:title" content="Digital Menorah">
+<meta property="og:description" content="Happy Hanukkah! Tap a candle, or let it light itself at sunset.">
+<meta property="og:url" content="{{ base }}">
+<meta property="og:image" content="{{ base }}preview.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b2257">
+<link rel="apple-touch-icon" href="{{ base }}preview.png">
+<script>window.AUTHED={{ 'true' if authed else 'false' }};window.SSID={{ ssid|tojson }};</script>
+{% raw %}
+<style>
+:root{--night:#071433;--deep:#0b2257;--royal:#1747b8;--sky:#6db3ff;--ice:#dff0ff;--gold:#ffd66b;--glass:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ice);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+ background:radial-gradient(1200px 700px at 50% -10%,#1d4fc7 0%,var(--deep) 45%,var(--night) 100%) fixed;overflow-x:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+#stars svg{position:absolute;fill:none;stroke:var(--sky);stroke-width:5;opacity:.18;animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#stars svg,.flame{animation:none}}
+main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:14px 14px 60px}
+header{text-align:center;padding:12px 0 4px}
+h1{margin:0;font-size:2rem;letter-spacing:.5px;background:linear-gradient(90deg,#fff,var(--sky),var(--gold));-webkit-background-clip:text;color:transparent}
+.heb{font-size:1.25rem;color:var(--gold);margin-top:2px}
+nav{display:flex;gap:6px;overflow-x:auto;margin:12px 0;padding-bottom:4px}
+nav button{flex:1;min-width:92px}
+button,.btn{background:linear-gradient(180deg,#2c6cf0,#1747b8);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:11px 14px;font-size:1rem;cursor:pointer}
+button.ghost{background:var(--glass)} button.active{background:linear-gradient(180deg,var(--gold),#e8a93a);color:#13224a;font-weight:700}
+button:disabled{opacity:.5}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px;margin:12px 0;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 8px;color:var(--gold)}
+.banner{border-radius:18px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,214,107,.18),rgba(109,179,255,.15));border:1px solid rgba(255,214,107,.45)}
+.banner b{color:var(--gold)} .big{font-size:1.3rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>*{flex:1}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:11px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(7,20,51,.7);color:#fff;font-size:1rem}
+input[type=range]{width:100%;height:36px;accent-color:var(--gold)}
+label{display:block;margin:10px 0 4px;color:#bcd9ff}
+.small{font-size:.88rem;color:#a9c8f5}.hide{display:none}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;font-size:.95rem}
+.why{background:rgba(7,20,51,.6);border-radius:10px;padding:10px 14px;margin:6px 0}.why li{margin:6px 0}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem}.ok{background:#1b7f4b}.warn{background:#a86a12}
+svg#menorah{width:100%;height:auto;display:block;touch-action:manipulation}
+.candle{cursor:pointer}.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .45s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1) rotate(-2deg)}to{transform:scale(.88,1.1) rotate(2deg)}}
+.pos-btns{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.pos-btns button{padding:10px 0;font-size:.85rem}
+.sw{display:flex;align-items:center;gap:10px}
+#login{max-width:360px;margin:12vh auto;text-align:center}
+</style>
+</head><body>
+<div id="stars"></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="sod" viewBox="0 0 100 100"><polygon points="50,6 93,78 7,78" stroke-linejoin="round"/><polygon points="50,94 7,22 93,22" stroke-linejoin="round"/></symbol>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffe79a" stop-opacity=".95"/><stop offset=".45" stop-color="#ffb938" stop-opacity=".35"/><stop offset="1" stop-color="#ffb938" stop-opacity="0"/></radialGradient>
+<linearGradient id="silver" x1="0" x2="1"><stop offset="0" stop-color="#8fa6c9"/><stop offset=".5" stop-color="#f1f6ff"/><stop offset="1" stop-color="#8fa6c9"/></linearGradient>
+<linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#9cc4ff"/><stop offset=".5" stop-color="#eaf4ff"/><stop offset="1" stop-color="#7fb0f5"/></linearGradient>
+<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff9d1c"/><stop offset=".6" stop-color="#ffd24a"/><stop offset="1" stop-color="#fff6c8"/></linearGradient>
+</defs></svg>
+
+<main>
+<div id="login" class="card hide">
+ <svg viewBox="0 0 100 100" width="70" style="fill:none;stroke:#ffd66b;stroke-width:5"><use href="#sod"/></svg>
+ <h2>Menorah</h2><input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+ <p><button onclick="login()" style="width:100%">Open</button></p><div id="lerr" class="small"></div>
+</div>
+
+<div id="app" class="hide">
+<header><h1>Happy Hanukkah</h1><div class="heb">חנוכה שמח</div></header>
+<nav id="tabs"></nav>
+
+<section id="t-menorah">
+ <div class="banner" id="banner">Loading…</div>
+ <div class="card"><svg id="menorah" viewBox="0 0 800 470"></svg>
+  <div class="small" style="text-align:center">Tap any candle to turn it on or off.</div>
+  <div class="row" style="margin-top:12px"><button onclick="allCmd(true)">Light all</button><button class="ghost" onclick="allCmd(false)">All off</button></div>
+  <div class="sw row"><span>Mode:</span><button id="bAuto" onclick="setMode('auto')">Auto schedule</button><button id="bMan" onclick="setMode('manual')">Manual only</button></div>
+  <div class="small" id="modeNote"></div>
+ </div>
+ <div class="card"><h3>How long the lights stay on</h3>
+  <div class="big" id="durTxt"></div>
+  <input type="range" id="dur" min="15" max="480" step="15" oninput="durShow()" onchange="durSave()">
+  <div class="small">Drag to change. Applies to every night.</div></div>
+ <div class="card"><h3>Test mode</h3><div class="row"><select id="testNight"></select><button onclick="runTest()">Preview this night</button><button class="ghost" onclick="stopTest()">Stop</button></div>
+  <div class="small">Runs the full lighting show now (shamash flicker, then candles) and restores the previous state after one minute.</div></div>
+</section>
+
+<section id="t-schedule" class="hide"><div class="card"><h3>Lighting schedule</h3><div id="hebcal" class="small"></div><div id="sched"></div></div></section>
+
+<section id="t-settings" class="hide">
+ <div class="card"><h3>Location</h3><div id="locNow" class="small"></div>
+  <label>US ZIP code</label><div class="row"><input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 11219"><button onclick="zipFind()" style="flex:0 0 120px">Look up</button></div>
+  <label>Time zone (from your phone)</label><input id="tz" type="text">
+  <details><summary class="small">Enter latitude / longitude instead</summary><div class="row"><input id="lat" type="number" step="0.0001" placeholder="Latitude"><input id="lon" type="number" step="0.0001" placeholder="Longitude"></div></details>
+  <p><button onclick="saveLoc()">Save location</button> <span id="locMsg" class="small"></span></p></div>
+ <div class="card"><h3>When to light</h3>
+  <div class="row"><button id="mSun" onclick="setTiming('sunset')">Sunset</button><button id="mNf" onclick="setTiming('nightfall')">Nightfall</button></div>
+  <div id="nfBox"><label>Nightfall = sunset + <b id="nfTxt"></b> min</label><input type="range" id="nf" min="18" max="72" step="1" oninput="nfShow()" onchange="saveNum('nightfall_offset','nf')"></div>
+  <details><summary class="small">Shabbat adjustments</summary>
+   <label>Friday: light this many minutes before Shabbat candles (<b id="fbTxt"></b>)</label><input type="range" id="fb" min="0" max="45" onchange="saveNum('friday_buffer','fb')" oninput="fbTxt.textContent=this.value">
+   <label>Saturday night: Shabbat ends when the sun is <b id="shTxt"></b>° below the horizon</label><input type="range" id="sh" min="6" max="10" step="0.5" onchange="saveNum('shabbat_end_depression','sh',true)" oninput="shTxt.textContent=this.value"></details></div>
+ <div class="card"><h3>Candles</h3>
+  <label>Lighting order</label><select id="lo" onchange="J('/api/settings',{light_order:this.value}).then(refresh)">
+   <option value="newest_first">Traditional: newest candle first (left to right)</option>
+   <option value="oldest_first">Candle 1 first, then 2, 3, 4 (right to left)</option></select>
+  <div class="sw"><input type="checkbox" id="flk" onchange="saveFlag('flicker',this.checked)"><label style="margin:0">Gentle flame flicker</label></div>
+  <label>Brightness <b id="brTxt"></b>%</label><input type="range" id="br" min="5" max="100" onchange="saveNum('brightness','br')" oninput="brTxt.textContent=this.value"></div>
+ <div class="card"><h3>Clock</h3><div class="small" id="clock"></div><p><button onclick="syncClock()">Set clock from this phone</button> <span id="clkMsg" class="small"></span></p>
+  <div class="small">No internet needed. Your phone's clock is used when the menorah has no network time.</div></div>
+ <div class="card"><h3>Access</h3><label>Own Wi-Fi name</label><div class="row"><input id="apname" type="text" maxlength="32"><button onclick="saveAp()" style="flex:0 0 100px">Save</button></div>
+  <label>New password (8+ characters)</label><div class="row"><input id="newpw" type="password"><button onclick="savePw()" style="flex:0 0 100px">Change</button></div><div id="accMsg" class="small"></div>
+  <p><button class="ghost" onclick="logout()">Log out</button></p></div>
+</section>
+
+<section id="t-wifi" class="hide">
+ <div class="card"><h3>Wi-Fi</h3><div id="netNow"></div>
+  <div class="row"><button onclick="scan()">Scan for networks</button><button class="ghost" onclick="useAp()">Use own Wi-Fi only</button></div>
+  <div id="nets"></div>
+  <div id="joinBox" class="hide"><label>Network: <b id="joinSsid"></b></label><input id="joinPw" type="password" placeholder="Wi-Fi password"><p><button onclick="join()">Connect</button></p></div>
+  <div id="wifiMsg" class="small"></div></div>
+</section>
+
+<section id="t-wiring" class="hide">
+ <div class="card"><h3>Wiring finder</h3>
+  <div class="small">Finds which Raspberry Pi pin each LED uses. The Pi blinks one GPIO pin at a time. Tap the candle position that blinked, or "None" if nothing did. Nothing is changed in the wiring. Face the menorah's front: the leftmost candle is on your left.</div>
+  <div class="row"><button onclick="wizStart()">Start scan</button><button class="ghost" onclick="wizCancel()">Cancel</button></div>
+  <div id="wiz" class="hide">
+   <div class="banner" style="margin-top:8px">Testing <b>GPIO <span id="wPin"></span></b> <span class="small">(<span id="wIdx"></span>)</span></div>
+   <div class="row"><button onclick="wizPulse()">Blink again</button><button class="ghost" onclick="wizNone()">None blinked</button><button class="ghost" onclick="wizBack()">Back</button></div>
+   <div class="small">Which LED blinked? (as you face the menorah, left to right)</div><div class="pos-btns" id="posBtns"></div></div>
+  <h3 style="margin-top:14px">Current mapping</h3><div id="map"></div>
+  <div class="small" id="hwNote"></div>
+  <details><summary class="small">Type pins by hand</summary><div class="pos-btns" id="manual"></div><p><button onclick="saveManual()">Save</button></p></details>
+  <div class="sw"><input type="checkbox" id="alow" onchange="saveFlag('active_low',this.checked)"><label style="margin:0">LEDs light when pin goes LOW (only if nothing lights up)</label></div></div>
+</section>
+</div>
+</main>
+{% endraw %}
+<script>
+{% raw %}
+const $=id=>document.getElementById(id);
+let S=null, joinName=null, wiz=null, durTimer=null, openRule=null, ruleTimer=null;
+const RULE_DETAILS_TIMEOUT_MS=120000;
+const LABELS=["◀4","3","2","1","Shamash","1","2","3","4▶"];
+const TABS=[["menorah","Menorah"],["schedule","Schedule"],["settings","Settings"],["wifi","Wi-Fi"],["wiring","Wiring"]];
+
+async function J(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if(r.status===401){showLogin();throw new Error("login");}
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||"error"); return j;
+}
+function stars(){const el=$("stars");for(let i=0;i<16;i++){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const z=24+Math.random()*60;s.setAttribute("viewBox","0 0 100 100");s.setAttribute("width",z);s.setAttribute("height",z);
+  s.style.left=Math.random()*100+"%";s.style.animationDuration=(28+Math.random()*40)+"s";s.style.animationDelay=(-Math.random()*60)+"s";
+  s.innerHTML='<use href="#sod"/>';el.appendChild(s);}}
+function showLogin(){$("app").classList.add("hide");$("login").classList.remove("hide");}
+async function login(){try{await J("/login",{password:$("pw").value});location.reload();}catch(e){$("lerr").textContent=e.message;}}
+async function logout(){await J("/logout",{});location.reload();}
+function tabs(){const n=$("tabs");TABS.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.id="tb-"+id;b.className="ghost";b.onclick=()=>tab(id);n.appendChild(b);});
+  for(let i=1;i<=8;i++){const o=document.createElement("option");o.value=i;o.textContent="Night "+i;$("testNight").appendChild(o);}}
+function tab(id){TABS.forEach(([t])=>{$("t-"+t).classList.toggle("hide",t!==id);$("tb-"+t).classList.toggle("active",t===id);});
+  if(id==="wifi")netNow(); if(id==="wiring")wizInit(); if(id==="settings")fillSettings(); if(id==="schedule")drawSched();}
+
+const XS=[140,205,270,335,400,465,530,595,660];
+function drawMenorah(){
+  let g='<ellipse cx="400" cy="452" rx="150" ry="12" fill="url(#silver)"/><rect x="385" y="340" width="30" height="110" rx="10" fill="url(#silver)"/>';
+  for(let k=1;k<=4;k++){const r=65*k;g+=`<path d="M${400-r} 300 A ${r} 62 0 0 0 400 362 A ${r} 62 0 0 0 ${400+r} 300" fill="none" stroke="url(#silver)" stroke-width="12" stroke-linecap="round"/>`;}
+  g+='<rect x="392" y="240" width="16" height="125" fill="url(#silver)"/>';
+  for(let i=0;i<9;i++){const x=XS[i],cy=i===4?240:300,top=cy-(i===4?72:60);
+    g+=`<g class="candle" id="c${i}" onclick="toggle(${i})"><rect x="${x-30}" y="${top-40}" width="60" height="${cy-top+60}" fill="transparent"/>
+    <ellipse cx="${x}" cy="${top-24}" rx="46" ry="46" fill="url(#glow)" id="g${i}" opacity="0"/>
+    <path d="M${x-16} ${cy+2} h32 l-6 12 h-20z" fill="url(#silver)"/><rect x="${x-9}" y="${top}" width="18" height="${cy-top}" rx="3" fill="url(#wax)" stroke="#5d8fd8"/>
+    <rect x="${x-1}" y="${top-8}" width="2" height="9" fill="#333"/>
+    <path class="flame" id="f${i}" d="M${x} ${top-34} C${x+12} ${top-18} ${x+9} ${top-6} ${x} ${top-5} C${x-9} ${top-6} ${x-12} ${top-18} ${x} ${top-34}z" fill="url(#fl)" opacity="0"/></g>`;}
+  $("menorah").innerHTML=g;}
+function paint(lit){lit.forEach((v,i)=>{$("f"+i).setAttribute("opacity",v?1:0);$("g"+i).setAttribute("opacity",v?1:0);});}
+async function toggle(i){const on=!S.lit[i];S.lit[i]=on;paint(S.lit);try{await J("/api/candle",{pos:i,on});}catch(e){}refresh();}
+async function allCmd(on){await J("/api/all",{on});refresh();}
+async function setMode(m){await J("/api/mode",{mode:m});refresh();}
+function dur(m){const h=Math.floor(m/60),mm=m%60;return (h?h+" h ":"")+(mm?mm+" min":"")||"0 min";}
+function durShow(){$("durTxt").textContent=dur(+$("dur").value);}
+function durSave(){clearTimeout(durTimer);durTimer=setTimeout(async()=>{await J("/api/settings",{duration_min:+$("dur").value});refresh();},300);}
+async function runTest(){await J("/api/test",{night:+$("testNight").value});}
+async function stopTest(){await J("/api/test/stop",{});refresh();}
+
+function untilTxt(sec){if(sec<=0)return "now";const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return (h?h+" h ":"")+m+" min";}
+function banner(){
+  if(!S.location_set){$("banner").innerHTML='<b>Set your location first.</b> Open Settings and enter your ZIP code so candle times can be calculated.';return;}
+  const n=S.next;if(!n){$("banner").innerHTML="No more Hanukkah nights are scheduled.";return;}
+  const t=S.now_ts;
+  let h;
+  if(t>=n.light_ts&&t<n.off_ts) h=`<b>Tonight is night ${n.night}</b> (${n.hebrew}). Candles are lit now and go off at <b>${n.off_txt}</b>.`;
+  else h=`<b>Next lighting: night ${n.night}</b>, ${n.weekday} at <span class="big"><b>${n.light_txt}</b></span> (in ${untilTxt(n.light_ts-t)}). Off at ${n.off_txt}.`;
+  h+=`<div class="small">${n.steps.filter((x,i)=>i>=2&&i<=(n.rule==="normal"?2:3)).join(" ")} See the Schedule tab for every step.</div>`;
+  if(S.mode==="manual")h+='<div class="small"><b>Manual mode:</b> the schedule is paused.</div>';
+  if(S.test)h+='<div class="small"><b>Test running.</b></div>';
+  $("banner").innerHTML=h;}
+function closeRuleDetails(returnFocus=false){
+  const previous=openRule;
+  clearTimeout(ruleTimer);ruleTimer=null;openRule=null;
+  if(S&&!$("t-schedule").classList.contains("hide"))drawSched();
+  if(returnFocus&&previous!==null)document.querySelector(`[data-rule-trigger="${previous}"]`)?.focus();}
+function toggleRuleDetails(i){
+  if(openRule===i){closeRuleDetails(true);return;}
+  clearTimeout(ruleTimer);openRule=i;
+  ruleTimer=setTimeout(()=>closeRuleDetails(),RULE_DETAILS_TIMEOUT_MS);
+  drawSched();document.querySelector(`#w${i} button[aria-label="Close schedule rules"]`)?.focus();}
+function drawSched(){
+  if(!S||!S.plans.length){$("sched").innerHTML='<div class="small">Set your location to see the schedule.</div>';return;}
+  let h='<table><tr><th>Night</th><th>Date</th><th>On</th><th>Off</th></tr>';
+  S.plans.forEach((p,i)=>{const expanded=openRule===i;h+=`<tr><td><button class="ghost rule-trigger" data-rule-trigger="${i}" type="button" aria-expanded="${expanded}" aria-controls="w${i}" onclick="toggleRuleDetails(${i})">Night ${p.night}</button></td><td>${p.weekday.slice(0,3)} ${p.date.slice(5)}</td><td><b>${p.light_txt}</b></td><td>${p.off_txt}</td></tr>
+   <tr id="w${i}" class="${expanded?"":"hide"}"><td colspan="4"><div class="why"><div class="row"><strong>Why this time</strong><button class="ghost" type="button" onclick="closeRuleDetails(true)" aria-label="Close schedule rules">Close</button></div><ol>${p.steps.map(s=>"<li>"+s+"</li>").join("")}</ol></div></td></tr>`;});
+  $("sched").innerHTML=h+'</table><div class="small">Select a night to see exactly how its time was calculated. Details close after 2 minutes; use Close to dismiss sooner.</div>';
+  const hc=S.hebcal;$("hebcal").innerHTML=hc?(hc.ok?`<span class="badge ok">Verified</span> Night 1 matches Hebcal (${hc.hebcal_night1}), checked ${hc.checked}.`:`<span class="badge warn">Check</span> Hebcal lists night 1 as ${hc.hebcal_night1} but this device calculated ${hc.ours_night1}. Please confirm with your calendar.`):'<span class="badge warn">Offline</span> Dates are calculated on the device. They get cross-checked against Hebcal once at startup when there is internet.';}
+function fillSettings(){const c=S.cfg,L=c.location;
+  $("locNow").textContent=L?`Now: ${L.place||""} ${L.zip||""} (${L.lat.toFixed(3)}, ${L.lon.toFixed(3)}) ${L.tz}`:"No location set yet.";
+  if($("tz").value==="")$("tz").value=(L&&L.tz)||Intl.DateTimeFormat().resolvedOptions().timeZone;
+  $("mSun").className=c.timing_mode==="sunset"?"active":"ghost";$("mNf").className=c.timing_mode==="nightfall"?"active":"ghost";
+  $("nfBox").classList.toggle("hide",c.timing_mode!=="nightfall");$("nf").value=c.nightfall_offset;nfShow();
+  $("fb").value=c.friday_buffer;$("fbTxt").textContent=c.friday_buffer;$("sh").value=c.shabbat_end_depression;$("shTxt").textContent=c.shabbat_end_depression;
+  $("flk").checked=c.flicker;$("lo").value=c.light_order||"newest_first";$("br").value=c.brightness;$("brTxt").textContent=c.brightness;$("apname").value=c.ap_ssid;
+  $("clock").textContent=`Menorah time: ${S.now.replace("T"," ")} - ${S.ntp?"synced from the internet":"no network time, using your phone"}`;}
+function nfShow(){$("nfTxt").textContent=$("nf").value;}
+let curPos=null;
+async function zipFind(){try{const z=await J("/api/zip?q="+$("zip").value);$("lat").value=z.lat;$("lon").value=z.lon;curPos=z;$("locMsg").textContent=z.place;}catch(e){$("locMsg").textContent=e.message;}}
+async function saveLoc(){const lat=$("lat").value,lon=$("lon").value;if(!lat||!lon){$("locMsg").textContent="Look up a ZIP first or enter coordinates.";return;}
+  try{await J("/api/settings",{location:{zip:$("zip").value,place:curPos?curPos.place:"",lat,lon,tz:$("tz").value}});$("locMsg").textContent="Saved.";refresh();}catch(e){$("locMsg").textContent=e.message;}}
+async function setTiming(m){await J("/api/settings",{timing_mode:m});await refresh();fillSettings();}
+async function saveNum(k,id,f){await J("/api/settings",{[k]:f?parseFloat($(id).value):+$(id).value});refresh();}
+async function saveFlag(k,v){await J("/api/settings",{[k]:v});refresh();}
+async function saveAp(){await J("/api/settings",{ap_ssid:$("apname").value});$("accMsg").textContent="Saved. Applies next time the own Wi-Fi starts.";}
+async function savePw(){try{const r=await J("/api/password",{password:$("newpw").value});$("accMsg").textContent=r.note;$("newpw").value="";}catch(e){$("accMsg").textContent=e.message;}}
+async function syncClock(){const r=await J("/api/sync",{epoch_ms:Date.now(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+  $("clkMsg").textContent=r.clock_set?`Clock set (was off by ${r.offset_sec}s).`:(r.ntp?"Already synced from the internet.":`Clock already within ${Math.abs(r.offset_sec)}s.`);refresh();}
+
+function netNow(){const n=S.net;$("netNow").innerHTML=n.ap?`Broadcasting its own network <b>${S.cfg.ap_ssid}</b>. Browse to <b>http://10.42.0.1</b>.`:
+  n.state==="connected"?`Connected to <b>${n.conn}</b>. You are using <b>http://${location.host}</b>. (Tip: reserve this address for the menorah in your router.)`:`Wi-Fi status: ${n.state}`;}
+async function scan(){$("wifiMsg").textContent="Scanning…";try{const r=await J("/api/wifi/scan");
+  $("nets").innerHTML=r.networks.map(n=>`<div class="row" style="margin:4px 0"><button class="ghost" style="text-align:left" onclick="pick(this.dataset.s)" data-s="${n.ssid.replace(/"/g,'&quot;')}">${n.ssid.replace(/</g,"&lt;")} ${n.secure?"🔒":""} <span class="small">${n.signal}%</span></button></div>`).join("")||"No networks found.";$("wifiMsg").textContent="";}catch(e){$("wifiMsg").textContent=e.message;}}
+function pick(s){joinName=s;$("joinSsid").textContent=s;$("joinBox").classList.remove("hide");}
+async function join(){const r=await J("/api/wifi/connect",{ssid:joinName,password:$("joinPw").value});$("wifiMsg").textContent=r.note;}
+async function useAp(){const r=await J("/api/wifi/ap",{});$("wifiMsg").textContent=r.note;}
+
+function wizInit(){$("map").innerHTML=S.cfg.pins.map((p,i)=>`<span class="badge ${p==null?"warn":"ok"}">${LABELS[i]}: ${p==null?"?":"GPIO "+p}</span> `).join("");
+  $("alow").checked=S.cfg.active_low;$("hwNote").textContent=S.hw.sim?"Hardware not active: "+(S.hw.err||"no pins set")+" (the screen still works as a simulator).":"";
+  $("manual").innerHTML=S.cfg.pins.map((p,i)=>`<div><div class="small">${LABELS[i]}</div><input type="number" min="2" max="27" id="mp${i}" value="${p==null?"":p}"></div>`).join("");
+  $("posBtns").innerHTML=LABELS.map((l,i)=>`<button class="ghost" onclick="wizPick(${i})">${l}</button>`).join("");}
+async function wizStart(){const r=await J("/api/wizard/pins");wiz={pins:r.pins,i:0,map:Array(9).fill(null)};$("wiz").classList.remove("hide");wizPulse();}
+async function wizPulse(){if(!wiz)return;if(wiz.i>=wiz.pins.length||wiz.map.every(x=>x!=null)){return wizFinish();}
+  $("wPin").textContent=wiz.pins[wiz.i];$("wIdx").textContent=`${wiz.i+1} of ${wiz.pins.length}, found ${wiz.map.filter(x=>x!=null).length} of 9`;
+  try{await J("/api/wizard/pulse",{pin:wiz.pins[wiz.i]});}catch(e){$("wIdx").textContent=e.message;}}
+function wizPick(p){if(!wiz)return;wiz.map[p]=wiz.pins[wiz.i];wiz.i++;wizPulse();}
+function wizNone(){if(!wiz)return;wiz.i++;wizPulse();}
+function wizBack(){if(!wiz||wiz.i===0)return;wiz.i--;wiz.map=wiz.map.map(x=>x===wiz.pins[wiz.i]?null:x);wizPulse();}
+async function wizFinish(){const r=await J("/api/wizard/save",{pins:wiz.map});wiz=null;$("wiz").classList.add("hide");await refresh();wizInit();$("hwNote").textContent="Saved. Tap candles on the Menorah tab to check each one.";}
+async function wizCancel(){wiz=null;$("wiz").classList.add("hide");await J("/api/wizard/save",{pins:S.cfg.pins});refresh();}
+async function saveManual(){try{await J("/api/wizard/save",{pins:[...Array(9).keys()].map(i=>$("mp"+i).value||null)});await refresh();wizInit();}catch(e){$("hwNote").textContent=e.message;}}
+
+async function refresh(){try{S=await J("/api/status");}catch(e){return;}
+  paint(S.lit);banner();
+  $("bAuto").className=S.mode==="auto"?"active":"ghost";$("bMan").className=S.mode==="manual"?"active":"ghost";
+  $("modeNote").textContent=S.mode==="auto"?"Auto: lights come on and go off by themselves. Tapping a candle holds until the next scheduled change.":"Manual: the schedule is paused. You control every candle.";
+  if(document.activeElement!==$("dur")){$("dur").value=S.cfg.duration_min;durShow();}
+  if(!$("t-schedule").classList.contains("hide"))drawSched();}
+function boot(){stars();if(!window.AUTHED){showLogin();$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")login();});return;}
+  $("app").classList.remove("hide");tabs();drawMenorah();tab("menorah");refresh();setInterval(refresh,2500);
+  fetch("/api/sync",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({epoch_ms:Date.now()})}).catch(()=>{});}
+boot();
+{% endraw %}
+</script>
+</body></html>

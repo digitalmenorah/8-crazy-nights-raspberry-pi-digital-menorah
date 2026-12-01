@@ -1,0 +1,18 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="FAQ" summary="Answers to frequent setup and operation questions." nextPath="known-limitations" nextTitle="Known limitations">
+  <h2>Does the schedule need internet every night?</h2>
+  <p>No. Hebrew-calendar and sunset calculations run on the device. Internet is needed once during install to download the US ZIP table. The Hebcal cross-check is only a startup check when online.</p>
+  <h2>What if my phone cannot open menorah.local?</h2>
+  <p>Try the Pi's IP address. Android generally does not resolve <code>.local</code> names. A DHCP reservation can keep the Pi's address stable.</p>
+  <h2>How do I set the clock without internet?</h2>
+  <p>Use <strong>Set clock from this phone</strong> in Settings, or use the optional DS3231 clock module.</p>
+  <h2>Which Raspberry Pi should I use?</h2>
+  <p>Use a Raspberry Pi 3B or newer for the documented setup.</p>
+  <h2>What should I do before testing LEDs?</h2>
+  <p>Check each resistor, confirm the grounds reach Pi GND, and complete the Wiring scan with other GPIO devices unplugged.</p>
+  <h2>Is this a replacement for candles or oil?</h2>
+  <p>No. It is decorative or educational; ask your rabbi about electric menorahs and Shabbat practice in your community.</p>
+</Layout>

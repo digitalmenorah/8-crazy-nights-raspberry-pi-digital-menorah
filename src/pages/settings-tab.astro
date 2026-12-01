@@ -1,0 +1,15 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="Settings tab" summary="Location lookup, clock sync, password, and schedule settings." nextPath="wifi-tab" nextTitle="Wi-Fi tab">
+  <ul>
+    <li><strong>ZIP code:</strong> a fresh install starts at 11219 (Brooklyn, NY). Confirm or replace it with your desired US ZIP code, choose <strong>Look up</strong>, then <strong>Save location</strong>.</li>
+    <li><strong>Set clock from this phone:</strong> send the phone's clock to the Pi.</li>
+    <li><strong>Password:</strong> change the initial password printed by the installer.</li>
+    <li><strong>Schedule and output values:</strong> the documented settings include timing mode, nightfall offset, Friday buffer, Shabbat-end depression, duration, lighting order, brightness, and mode.</li>
+  </ul>
+  <p>See the full <a href={basePath('settings-reference', Astro.url.pathname)}>Settings reference</a> for defaults and ranges. Some defaults were not specified in the project facts.</p>
+  <Callout type="warning">Change the unique initial password printed by the installer. Do not share it.</Callout>
+</Layout>

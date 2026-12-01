@@ -1,0 +1,121 @@
+---
+import Sidebar from '../components/Sidebar.astro';
+import StarOfDavid from '../components/StarOfDavid.astro';
+import { pages } from '../data/pages';
+import { githubRepoUrl, piDownloadUrl, projectName } from '../data/project';
+import { assetPath, basePath } from '../utils/paths';
+
+interface Props {
+  title: string;
+  summary: string;
+  nextPath?: string;
+  nextTitle?: string;
+}
+
+const { title, summary, nextPath, nextTitle } = Astro.props;
+const nextHref = nextPath === 'home' ? basePath('', Astro.url.pathname) : nextPath ? basePath(nextPath, Astro.url.pathname) : undefined;
+const siteTitle = `${title} · ${projectName}`;
+const pagePrefix = Astro.url.pathname === '/' ? './' : '../';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={summary} />
+    <meta name="color-scheme" content="light dark" />
+    <title>{siteTitle}</title>
+    <link rel="stylesheet" href={assetPath('styles.css', Astro.url.pathname)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <a class="brand" href={basePath('', Astro.url.pathname)}><StarOfDavid /><span>{projectName} <small>Documentation</small></span></a>
+      <div class="top-actions">
+        <a class="header-link" href={githubRepoUrl} target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a class="header-link download-link" href={piDownloadUrl}>Download Pi installer</a>
+        <label class="search-wrap"><span class="visually-hidden">Search docs</span><input id="doc-search" type="search" placeholder="Search documentation" autocomplete="off" /><span aria-hidden="true">⌕</span></label>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">◐ <span>Theme</span></button>
+      </div>
+    </header>
+    <div class="page-frame" data-page-prefix={pagePrefix}>
+      <Sidebar />
+      <main id="main">
+        <div id="search-results" class="search-results" hidden aria-live="polite"></div>
+        <article>
+          <p class="page-summary">{summary}</p>
+          <h1>{title}</h1>
+          <slot />
+          <nav class="next-links" aria-label="Next page">
+            {nextHref && nextTitle && <p><strong>Next:</strong> <a href={nextHref}>{nextTitle} →</a></p>}
+            <p><a href="http://menorah.local/">Open the controller</a> <span aria-hidden="true">·</span> <a href="http://www.HowJewAreYou.com/DigitalMenorah/">Back to the site</a></p>
+          </nav>
+        </article>
+      </main>
+    </div>
+    <script>
+      const search = document.querySelector('#doc-search');
+      const results = document.querySelector('#search-results');
+      const article = document.querySelector('article');
+      const pages = JSON.parse(document.querySelector('#search-index').textContent);
+
+      search?.addEventListener('input', async () => {
+        const query = search.value.trim().toLowerCase();
+        if (!query) {
+          results.hidden = true;
+          article.hidden = false;
+          results.replaceChildren();
+          return;
+        }
+        try {
+          const matches = pages.filter((page) => `${page.title} ${page.summary} ${page.text}`.toLowerCase().includes(query));
+          results.replaceChildren();
+          const heading = document.createElement('h2');
+          heading.textContent = `Search results (${matches.length})`;
+          results.append(heading);
+          const list = document.createElement('ul');
+          for (const page of matches) {
+            const item = document.createElement('li');
+            const link = document.createElement('a');
+            const prefix = document.querySelector('.page-frame').dataset.pagePrefix;
+            link.href = `${prefix}${page.path ? `${page.path}/` : ''}index.html`;
+            link.textContent = page.title;
+            const description = document.createElement('p');
+            description.textContent = page.summary;
+            item.append(link, description);
+            list.append(item);
+          }
+          if (!matches.length) {
+            const empty = document.createElement('p');
+            empty.textContent = 'No matching pages. Try a different search.';
+            results.append(heading, empty);
+          } else results.append(list);
+          results.hidden = false;
+          article.hidden = true;
+        } catch (error) {
+          results.hidden = false;
+          results.textContent = `Search is unavailable: ${error.message}`;
+        }
+      });
+
+      document.querySelectorAll('.copy-button').forEach((button) => {
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy);
+            button.textContent = 'Copied';
+            setTimeout(() => button.textContent = 'Copy', 1600);
+          } catch {
+            button.textContent = 'Copy unavailable';
+          }
+        });
+      });
+
+      const themeButton = document.querySelector('#theme-toggle');
+      themeButton?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+      });
+    </script>
+    <script type="application/json" id="search-index" is:inline set:html={JSON.stringify(pages)}></script>
+  </body>
+</html>

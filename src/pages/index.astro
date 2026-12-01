@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CodeBlock from '../components/CodeBlock.astro';
+import Callout from '../components/Callout.astro';
+import { basePath } from '../utils/paths';
+import { piDownloadUrl } from '../data/project';
+---
+<Layout title="Overview" summary="A quick introduction and ten-line start guide for 8 CRAZY NIGHTS, the Raspberry Pi Digital Menorah." nextPath="what-you-need" nextTitle="What you need">
+  <p><strong>8 CRAZY NIGHTS - Raspberry Pi Digital Menorah</strong> is a Raspberry Pi project with nine LEDs that lights itself each night of Hanukkah. Its controller is served by the Pi. Schedule calculations are designed to run on the device without internet after installation.</p>
+  <h2>What you need</h2>
+  <p>Use a Raspberry Pi 3B or newer, an SD card, a 5 V 2.5 A supply, nine LEDs, one resistor per LED, jumper wires, and access to a computer for installation. A DS3231 clock module is optional.</p>
+  <h2>How a night works</h2>
+  <p>The Pi determines the Hanukkah night, calculates its lighting time using sunset and the configured rules, lights the shamash first, then the night's candles, and turns them off after the configured duration. The default duration is 120 minutes.</p>
+  <h2>10-line quick start</h2>
+  <ol>
+    <li>Flash Raspberry Pi OS Lite (Bookworm or newer) with Raspberry Pi Imager.</li>
+    <li>Set hostname <code>menorah</code>, username, password, Wi-Fi, and SSH in Imager.</li>
+    <li>Download <code>menorah-pi.zip</code>, then copy it to the Pi from your computer:</li>
+  </ol>
+  <p><a class="download-button" href={piDownloadUrl}>Download the Pi installer ZIP</a></p>
+  <CodeBlock lang="shell" code="scp menorah-pi.zip USER@menorah.local:" />
+  <ol start="4">
+    <li>Connect to the Pi:</li>
+  </ol>
+  <CodeBlock lang="shell" code="ssh USER@menorah.local" />
+  <ol start="5">
+    <li>Install the unzip utility:</li>
+  </ol>
+  <CodeBlock lang="shell" code="sudo apt-get install -y unzip" />
+  <ol start="6">
+    <li>Unpack the project:</li>
+  </ol>
+  <CodeBlock lang="shell" code="unzip menorah-pi.zip" />
+  <ol start="7">
+    <li>Enter the project folder:</li>
+  </ol>
+  <CodeBlock lang="shell" code="cd menorah-pi" />
+  <ol start="8">
+    <li>Run the installer:</li>
+  </ol>
+  <CodeBlock lang="shell" code="sudo ./install.sh" />
+  <ol start="9"><li>Open the controller, log in, and scan the LED wiring.</li><li>Save your ZIP-code location, set the clock, then use Test mode.</li></ol>
+  <Callout type="warning">The first installation needs internet to download the US ZIP table. See <a href={basePath('install', Astro.url.pathname)}>Install</a> for the full Windows and Mac steps.</Callout>
+</Layout>

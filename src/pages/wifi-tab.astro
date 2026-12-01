@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="Wi-Fi tab" summary="Scan networks, connect to Wi-Fi, or enable the fallback access point." nextPath="wiring-tab" nextTitle="Wiring tab">
+  <ul>
+    <li><strong>Scan:</strong> list available Wi-Fi networks.</li>
+    <li><strong>Connect:</strong> choose an SSID and provide its password.</li>
+    <li><strong>Access point:</strong> start the Pi's fallback network, <code>Eight-Crazy-Nights</code>.</li>
+  </ul>
+  <p>When available, the Pi joins home Wi-Fi. If no network is known or Wi-Fi drops for about a minute, it starts its own network. See <a href={basePath('networking', Astro.url.pathname)}>Networking</a> for connection details and limitations.</p>
+  <Callout type="warning">Only connect to networks you are authorized to use. The controller's web server is plain HTTP on the local network.</Callout>
+</Layout>

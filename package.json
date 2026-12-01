@@ -1,0 +1,16 @@
+{
+  "name": "digital-menorah-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:offline": "node scripts/check-offline.mjs",
+    "test": "node --test controller/tests/test_schedule_details.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.13"
+  }
+}

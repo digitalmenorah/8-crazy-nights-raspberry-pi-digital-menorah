@@ -1,0 +1,15 @@
+---
+import { pages } from '../data/pages';
+import { projectName } from '../data/project';
+import { basePath } from '../utils/paths';
+const current = Astro.url.pathname.replace(/\/+$/, '').split('/').pop() ?? '';
+---
+<nav class="sidebar" aria-label="Documentation">
+  <a class="sidebar-heading" href={basePath('', Astro.url.pathname)}>{projectName}</a>
+  <ul>
+    {pages.map((page, index) => {
+      const active = page.path === current || (index === 0 && current === 'docs');
+      return <li><a class:list={['sidebar-link', page.subpage && 'sidebar-subpage']} href={basePath(page.path, Astro.url.pathname)} aria-current={active ? 'page' : undefined}>{page.title}</a></li>;
+    })}
+  </ul>
+</nav>

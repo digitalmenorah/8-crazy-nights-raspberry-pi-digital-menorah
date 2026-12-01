@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Callout from '../components/Callout.astro';
+import { basePath } from '../utils/paths';
+---
+<Layout title="First run" summary="Sign in, scan the wiring, set the location and clock, and run a test." nextPath="using-controller" nextTitle="Using the controller">
+  <ol>
+    <li>Open the controller at the Pi's address and log in.</li>
+    <li>Open the <strong>Wiring</strong> tab and use its scan wizard to identify the connected LED pins. Unplug other GPIO-connected hardware before scanning.</li>
+    <li>Open <strong>Settings</strong>, confirm the starting location (ZIP code <strong>11219</strong>, Brooklyn, NY), choose <strong>Look up</strong>, then <strong>Save location</strong>. Change it if needed before saving.</li>
+    <li>Choose <strong>Set clock from this phone</strong> to send the phone's clock to the Pi.</li>
+    <li>Use <strong>Test mode</strong> to check the LEDs before relying on an automatic schedule.</li>
+  </ol>
+  <Callout type="warning">Use the unique initial password printed by the installer, then change it in Settings. Do not share that password.</Callout>
+  <p>For network alternatives, see <a href={basePath('networking', Astro.url.pathname)}>Networking</a>. For wiring details, see <a href={basePath('wiring', Astro.url.pathname)}>Wiring</a>.</p>
+</Layout>
